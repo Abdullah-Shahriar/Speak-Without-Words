@@ -1,0 +1,5 @@
+# SWW Custom Distress Signals
+# Format: NAME|Description|Pattern
+# Example: DANGER|Emergency danger signal|TAP TAP TAP PAUSE:1 TAP
+
+DANGER|Emergency|TAP TAP TAP

@@ -4,6 +4,7 @@ import sdiss.evaluator.Evaluator;
 import sdiss.input.ConsoleKeyboardInput;
 import sdiss.model.*;
 import sdiss.parser.SignalParser;
+import sdiss.storage.CustomSignalStorage;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -12,19 +13,21 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Console-based user interface for SDISS.
+ * Console-based user interface for SWW.
  * Provides an interactive menu for signal evaluation.
  */
 public class ConsoleUI {
 
     private final Scanner scanner;
     private final Evaluator evaluator;
+    private final CustomSignalStorage customSignalStorage;
     private Mode currentMode;
     private boolean showExplanations;
 
     public ConsoleUI() {
         this.scanner = new Scanner(System.in);
         this.evaluator = new Evaluator();
+        this.customSignalStorage = new CustomSignalStorage();
         this.currentMode = Mode.HOSPITAL; // Default mode
         this.showExplanations = true; // Default to showing explanations
     }
@@ -62,6 +65,12 @@ public class ConsoleUI {
                 case "7":
                     showAbout();
                     break;
+                case "8":
+                    createCustomSignal();
+                    break;
+                case "9":
+                    viewAndUseCustomSignals();
+                    break;
                 case "0":
                     running = false;
                     System.out.println("\n👋 Thank you for using SWW. Stay safe!");
@@ -94,6 +103,7 @@ public class ConsoleUI {
         System.out.println("├───────────────────────────────────────────────────────┤");
         System.out.println("│  Current Mode: " + String.format("%-39s", currentMode) + " │");
         System.out.println("│  Show Explanations: " + String.format("%-32s", (showExplanations ? "ON" : "OFF")) + " │");
+        System.out.println("│  Custom Signals: " + String.format("%-34s", customSignalStorage.getCount() + " saved") + " │");
         System.out.println("├───────────────────────────────────────────────────────┤");
         System.out.println("│  1. Select Mode                                       │");
         System.out.println("│  2. Keyboard Input (Press Spacebar) - RECOMMENDED    │");
@@ -102,6 +112,10 @@ public class ConsoleUI {
         System.out.println("│  5. Run Built-in Sample Scenarios                     │");
         System.out.println("│  6. Toggle Explanation Details                        │");
         System.out.println("│  7. About SWW                                         │");
+        System.out.println("│                                                       │");
+        System.out.println("│  8. Create Custom Distress Signal ⭐ NEW             │");
+        System.out.println("│  9. View/Use Saved Custom Signals                    │");
+        System.out.println("│                                                       │");
         System.out.println("│  0. Exit                                              │");
         System.out.println("└───────────────────────────────────────────────────────┘");
         System.out.print("\nEnter your choice: ");
@@ -346,6 +360,179 @@ public class ConsoleUI {
         System.out.println("• Emergency Scenarios: Low-bandwidth communication");
         System.out.println("• Accessibility: Assistive communication for speech-limited");
         System.out.println("\n═══════════════════════════════════════════════════════════\n");
+    }
+
+    /**
+     * Create a custom distress signal message by recording keystrokes.
+     */
+    private void createCustomSignal() {
+        System.out.println("\n╔═══════════════════════════════════════════════════════╗");
+        System.out.println("║        CREATE CUSTOM DISTRESS SIGNAL MESSAGE         ║");
+        System.out.println("╚═══════════════════════════════════════════════════════╝");
+        System.out.println();
+        System.out.println("Create your own custom distress signal patterns!");
+        System.out.println("Examples: DANGER, MEDICAL, FIRE, TRAPPED, etc.");
+        System.out.println();
+
+        // Get signal name
+        System.out.print("Enter signal name (e.g., DANGER, HELP, FIRE): ");
+        String name = scanner.nextLine().trim().toUpperCase();
+
+        if (name.isEmpty()) {
+            System.out.println("❌ Signal name cannot be empty.\n");
+            return;
+        }
+
+        // Check if already exists
+        if (customSignalStorage.hasSignal(name)) {
+            System.out.print("⚠ Signal '" + name + "' already exists. Overwrite? (y/n): ");
+            String confirm = scanner.nextLine().trim().toLowerCase();
+            if (!confirm.equals("y") && !confirm.equals("yes")) {
+                System.out.println("❌ Cancelled.\n");
+                return;
+            }
+        }
+
+        // Get description
+        System.out.print("Enter description (e.g., 'Emergency danger signal'): ");
+        String description = scanner.nextLine().trim();
+
+        if (description.isEmpty()) {
+            description = "Custom distress signal";
+        }
+
+        // Record the pattern
+        System.out.println("\n───────────────────────────────────────────────────────");
+        System.out.println("Now record your keystroke pattern:");
+        System.out.println("Option 1: Use keyboard input (press spacebar)");
+        System.out.println("Option 2: Enter pattern manually (e.g., TAP TAP PAUSE:2)");
+        System.out.println("───────────────────────────────────────────────────────");
+        System.out.print("Choose input method (1/2): ");
+        String inputChoice = scanner.nextLine().trim();
+
+        List<SignalEvent> pattern;
+
+        if (inputChoice.equals("1")) {
+            // Use keyboard input
+            try {
+                ConsoleKeyboardInput keyboardInput = new ConsoleKeyboardInput();
+                pattern = keyboardInput.captureInput();
+
+                if (pattern.isEmpty()) {
+                    System.out.println("❌ No pattern recorded. Cancelled.\n");
+                    return;
+                }
+            } catch (Exception e) {
+                System.out.println("❌ Error capturing keyboard input: " + e.getMessage());
+                return;
+            }
+        } else {
+            // Manual text entry
+            System.out.print("Enter pattern (e.g., TAP TAP PAUSE:2 HOLD:3): ");
+            String patternStr = scanner.nextLine().trim();
+
+            if (patternStr.isEmpty()) {
+                System.out.println("❌ Pattern cannot be empty. Cancelled.\n");
+                return;
+            }
+
+            try {
+                pattern = SignalParser.parse(patternStr);
+            } catch (Exception e) {
+                System.out.println("❌ Invalid pattern: " + e.getMessage());
+                return;
+            }
+        }
+
+        // Create and save the custom signal
+        CustomSignal customSignal = new CustomSignal(name, description, pattern);
+        customSignalStorage.saveSignal(customSignal);
+
+        System.out.println("\n✓ Custom signal created successfully!");
+        System.out.println("───────────────────────────────────────────────────────");
+        System.out.println("Name: " + customSignal.getName());
+        System.out.println("Description: " + customSignal.getDescription());
+        System.out.println("Pattern: " + customSignal.getPatternString());
+        System.out.println("───────────────────────────────────────────────────────");
+        System.out.println("\nYou can now use this signal from the main menu!\n");
+    }
+
+    /**
+     * View and use saved custom signals.
+     */
+    private void viewAndUseCustomSignals() {
+        System.out.println("\n╔═══════════════════════════════════════════════════════╗");
+        System.out.println("║           CUSTOM DISTRESS SIGNAL MESSAGES             ║");
+        System.out.println("╚═══════════════════════════════════════════════════════╝");
+        System.out.println();
+
+        List<CustomSignal> signals = customSignalStorage.getAllSignals();
+
+        if (signals.isEmpty()) {
+            System.out.println("No custom signals saved yet.");
+            System.out.println("Use option 8 to create your first custom signal!\n");
+            return;
+        }
+
+        System.out.println("Saved Custom Signals:");
+        System.out.println("═══════════════════════════════════════════════════════");
+
+        for (int i = 0; i < signals.size(); i++) {
+            CustomSignal signal = signals.get(i);
+            System.out.printf("%d. %s\n", (i + 1), signal.getName());
+            System.out.printf("   Description: %s\n", signal.getDescription());
+            System.out.printf("   Pattern: %s\n", signal.getPatternString());
+            System.out.println("   ───────────────────────────────────────────────────");
+        }
+
+        System.out.println("\nOptions:");
+        System.out.println("  • Enter number to evaluate that signal");
+        System.out.println("  • Type 'delete <number>' to delete a signal");
+        System.out.println("  • Press ENTER to return to main menu");
+        System.out.print("\nYour choice: ");
+
+        String choice = scanner.nextLine().trim();
+
+        if (choice.isEmpty()) {
+            return;
+        }
+
+        // Check for delete command
+        if (choice.toLowerCase().startsWith("delete ")) {
+            try {
+                int index = Integer.parseInt(choice.substring(7).trim()) - 1;
+                if (index >= 0 && index < signals.size()) {
+                    CustomSignal toDelete = signals.get(index);
+                    System.out.print("Confirm delete '" + toDelete.getName() + "'? (y/n): ");
+                    String confirm = scanner.nextLine().trim().toLowerCase();
+                    if (confirm.equals("y") || confirm.equals("yes")) {
+                        customSignalStorage.deleteSignal(toDelete.getName());
+                    }
+                } else {
+                    System.out.println("❌ Invalid signal number.\n");
+                }
+            } catch (Exception e) {
+                System.out.println("❌ Invalid command.\n");
+            }
+            return;
+        }
+
+        // Try to evaluate selected signal
+        try {
+            int index = Integer.parseInt(choice) - 1;
+            if (index >= 0 && index < signals.size()) {
+                CustomSignal selected = signals.get(index);
+                System.out.println("\n✓ Evaluating custom signal: " + selected.getName());
+                System.out.println("Pattern: " + selected.getPatternString());
+
+                EvaluationResult result = evaluator.evaluate(selected.getPattern(), currentMode);
+                System.out.println(result.formatOutput(showExplanations));
+            } else {
+                System.out.println("❌ Invalid signal number.\n");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("❌ Invalid choice.\n");
+        }
     }
 
     /**
