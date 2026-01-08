@@ -1,0 +1,153 @@
+# SDISS Sample Signal Sequences
+# Format: Each line is a valid signal sequence that can be evaluated
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 1: Urgent Burst
+# Expected Intent: HELP_NOW
+# Expected Urgency: URGENT
+# Description: Rapid succession of taps indicates immediate distress
+# ════════════════════════════════════════════════════════════════
+TAP TAP TAP PAUSE:1 TAP TAP TAP
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 2: Unsafe to Talk
+# Expected Intent: UNSAFE_TO_TALK
+# Expected Urgency: URGENT or UNCERTAIN
+# Description: Alternating taps and long pauses suggest covert signaling
+# ════════════════════════════════════════════════════════════════
+TAP PAUSE:4 TAP PAUSE:4 TAP
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 3: Call Me Privately
+# Expected Intent: CALL_ME_PRIVATELY
+# Expected Urgency: NORMAL
+# Description: Paired taps with pause indicates need for discrete contact
+# ════════════════════════════════════════════════════════════════
+TAP TAP PAUSE:3 TAP TAP
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 4: Need Assistance Soon
+# Expected Intent: NEED_ASSISTANCE_SOON
+# Expected Urgency: NORMAL
+# Description: Moderate activity suggests non-urgent help request
+# ════════════════════════════════════════════════════════════════
+TAP TAP PAUSE:3 TAP PAUSE:2 TAP
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 5: All Clear
+# Expected Intent: ALL_CLEAR
+# Expected Urgency: NORMAL
+# Description: Single tap with long pause indicates "everything is fine"
+# ════════════════════════════════════════════════════════════════
+TAP PAUSE:6
+
+# ════════════════════════════════════════════════════════════════
+# SAMPLE 6: Test Signal
+# Expected Intent: TEST_SIGNAL
+# Expected Urgency: NORMAL
+# Description: Known test pattern for system verification
+# ════════════════════════════════════════════════════════════════
+TAP PAUSE:1 TAP
+
+# ════════════════════════════════════════════════════════════════
+# ADDITIONAL SAMPLES - Variations and Edge Cases
+# ════════════════════════════════════════════════════════════════
+
+# SAMPLE 7: High Density Urgent Pattern
+# Expected: HELP_NOW with high signal density rule
+TAPx5 PAUSE:1 TAPx3 PAUSE:1 TAP
+
+# SAMPLE 8: Covert Low Density Pattern
+# Expected: UNSAFE_TO_TALK with low density + repeat pattern
+TAP PAUSE:5 TAP PAUSE:5 TAP PAUSE:5 TAP
+
+# SAMPLE 9: Hold-Based Escalation
+# Expected: HELP_NOW (long hold + taps)
+HOLD:4 TAP TAP TAP
+
+# SAMPLE 10: Mixed Pattern - Private Call with Hold Delimiter
+# Expected: CALL_ME_PRIVATELY
+TAP TAP HOLD:1 PAUSE:2 TAP TAP
+
+# SAMPLE 11: Very Sparse - All Clear Variant
+# Expected: ALL_CLEAR
+TAP PAUSE:8
+
+# SAMPLE 12: Moderate Activity
+# Expected: NEED_ASSISTANCE_SOON
+TAP PAUSE:2 TAP PAUSE:3 TAP PAUSE:2 TAP
+
+# SAMPLE 13: Complex Urgent Pattern
+# Expected: HELP_NOW
+TAPx4 PAUSE:1 HOLD:3 TAP TAP
+
+# SAMPLE 14: Alternating with Shorter Pauses
+# Expected: Possibly UNSAFE_TO_TALK or CALL_ME_PRIVATELY
+TAP PAUSE:2 TAP PAUSE:2 TAP PAUSE:2 TAP
+
+# SAMPLE 15: Single Tap Only (Minimal)
+# Expected: ALL_CLEAR or UNCERTAIN
+TAP
+
+# SAMPLE 16: Comma-Separated Format Example
+# Expected: HELP_NOW
+TAP, TAP, TAP, PAUSE:1, TAPx3
+
+# SAMPLE 17: Multiple Holds Pattern
+# Expected: Possibly NEED_ASSISTANCE_SOON or HELP_NOW
+HOLD:2 PAUSE:2 HOLD:2 PAUSE:2 TAP
+
+# SAMPLE 18: Alternative Test Signal Format
+# Expected: TEST_SIGNAL
+HOLD:1 PAUSE:1 TAP
+
+# ════════════════════════════════════════════════════════════════
+# USAGE INSTRUCTIONS
+# ════════════════════════════════════════════════════════════════
+# 1. Copy any line above (without the # comment)
+# 2. In SWW, choose option 2 (Manual Sequence Entry)
+# 3. Paste the sequence and press Enter
+# 4. Or save this file and load it via option 3
+# ════════════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════════════════
+# ADDITIONAL SAMPLES FOR TESTING
+# ════════════════════════════════════════════════════════════════
+
+# Complex urgent pattern with holds
+HOLD:3 TAP TAP TAP PAUSE:1 TAP TAP
+
+# Repeated pattern (should trigger repeat detection)
+TAP TAP PAUSE:1 TAP TAP PAUSE:1
+
+# Low density covert signaling
+TAP PAUSE:5 TAP PAUSE:5 TAP PAUSE:5
+
+# Short hold as delimiter
+TAP TAP HOLD:1 TAP TAP
+
+# Multiple taps using TAPxN notation
+TAPx5 PAUSE:2 TAPx3
+
+# Mixed notation
+TAPx2, PAUSE:3, TAPx2
+
+# Very urgent burst
+TAPx4 PAUSE:1 TAPx4 PAUSE:1 TAPx4
+
+# Calm signal with minimal activity
+TAP PAUSE:10
+
+# ════════════════════════════════════════════════════════════════
+# USAGE INSTRUCTIONS
+# ════════════════════════════════════════════════════════════════
+#
+# To test these sequences:
+# 1. Run SWW (java sdiss.Main)
+# 2. Select "Load Sequence from File" from the menu
+# 3. Enter the path to this file
+# 4. Or copy any sequence and use "Manual Signal Sequence" option
+#
+# Note: Lines starting with # are comments and will cause errors
+# if loaded directly. Copy individual sequences for testing.
+# ════════════════════════════════════════════════════════════════
+

@@ -1,0 +1,331 @@
+package sdiss.ui;
+
+import sdiss.evaluator.Evaluator;
+import sdiss.model.*;
+import sdiss.parser.SignalParser;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Console-based user interface for SDISS.
+ * Provides an interactive menu for signal evaluation.
+ */
+public class ConsoleUI {
+
+    private final Scanner scanner;
+    private final Evaluator evaluator;
+    private Mode currentMode;
+    private boolean showExplanations;
+
+    public ConsoleUI() {
+        this.scanner = new Scanner(System.in);
+        this.evaluator = new Evaluator();
+        this.currentMode = Mode.HOSPITAL; // Default mode
+        this.showExplanations = true; // Default to showing explanations
+    }
+
+    /**
+     * Start the interactive menu loop.
+     */
+    public void start() {
+        printWelcome();
+
+        boolean running = true;
+        while (running) {
+            printMainMenu();
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    selectMode();
+                    break;
+                case "2":
+                    evaluateManualInput();
+                    break;
+                case "3":
+                    evaluateFromFile();
+                    break;
+                case "4":
+                    runSampleScenarios();
+                    break;
+                case "5":
+                    toggleExplanations();
+                    break;
+                case "6":
+                    showAbout();
+                    break;
+                case "0":
+                    running = false;
+                    System.out.println("\n👋 Thank you for using SDISS. Stay safe!");
+                    break;
+                default:
+                    System.out.println("\n❌ Invalid choice. Please try again.\n");
+            }
+        }
+
+        scanner.close();
+    }
+
+    /**
+     * Print welcome banner.
+     */
+    private void printWelcome() {
+        System.out.println("\n═══════════════════════════════════════════════════════════");
+        System.out.println("                 Speak Without Words - SWW                   ");
+        System.out.println("═══════════════════════════════════════════════════════════");
+        System.out.println("A rule-based engine for interpreting non-verbal signals");
+        System.out.println("═══════════════════════════════════════════════════════════\n");
+    }
+
+    /**
+     * Print main menu.
+     */
+    private void printMainMenu() {
+        System.out.println("┌───────────────────────────────────────────────────────┐");
+        System.out.println("│                     MAIN MENU                         │");
+        System.out.println("├───────────────────────────────────────────────────────┤");
+        System.out.println("│  Current Mode: " + String.format("%-39s", currentMode) + " │");
+        System.out.println("│  Show Explanations: " + String.format("%-32s", (showExplanations ? "ON" : "OFF")) + " │");
+        System.out.println("├───────────────────────────────────────────────────────┤");
+        System.out.println("│  1. Select Mode                                       │");
+        System.out.println("│  2. Manual Sequence Entry                             │");
+        System.out.println("│  3. Load Sequence from File                           │");
+        System.out.println("│  4. Run Built-in Sample Scenarios                     │");
+        System.out.println("│  5. Toggle Explanation Details                        │");
+        System.out.println("│  6. About SWW                                         │");
+        System.out.println("│  0. Exit                                              │");
+        System.out.println("└───────────────────────────────────────────────────────┘");
+        System.out.print("\nEnter your choice: ");
+    }
+
+    /**
+     * Let user select operating mode.
+     */
+    private void selectMode() {
+        System.out.println("\n┌───────────────────────────────────────────────────────┐");
+        System.out.println("│                   SELECT MODE                         │");
+        System.out.println("└───────────────────────────────────────────────────────┘");
+        System.out.println("1. Hospital Mode - Prioritizes patient care signals");
+        System.out.println("2. Factory Mode - Emphasizes safety-critical alerts");
+        System.out.println("3. Public/Low-Detection Mode - Favors covert signaling");
+        System.out.print("\nEnter choice (1-3): ");
+
+        String choice = scanner.nextLine().trim();
+        switch (choice) {
+            case "1":
+                currentMode = Mode.HOSPITAL;
+                System.out.println("✓ Mode set to: HOSPITAL\n");
+                break;
+            case "2":
+                currentMode = Mode.FACTORY;
+                System.out.println("✓ Mode set to: FACTORY\n");
+                break;
+            case "3":
+                currentMode = Mode.PUBLIC_LOW_DETECTION;
+                System.out.println("✓ Mode set to: PUBLIC_LOW_DETECTION\n");
+                break;
+            default:
+                System.out.println("❌ Invalid choice. Mode unchanged.\n");
+        }
+    }
+
+    /**
+     * Evaluate manually entered signal sequence.
+     */
+    private void evaluateManualInput() {
+        System.out.println("\n┌───────────────────────────────────────────────────────┐");
+        System.out.println("│              MANUAL SEQUENCE ENTRY                    │");
+        System.out.println("└───────────────────────────────────────────────────────┘");
+        System.out.println("Supported tokens:");
+        System.out.println("  • TAP       - single tap");
+        System.out.println("  • TAPxN     - N taps (e.g., TAPx3)");
+        System.out.println("  • PAUSE:S   - pause for S seconds");
+        System.out.println("  • HOLD:S    - hold for S seconds");
+        System.out.println("\nSeparate tokens with spaces or commas.");
+        System.out.println("Example: TAP TAP PAUSE:2 TAP\n");
+        System.out.print("Enter sequence (or 'cancel' to go back): ");
+
+        String input = scanner.nextLine().trim();
+        if (input.equalsIgnoreCase("cancel")) {
+            System.out.println("Cancelled.\n");
+            return;
+        }
+
+        try {
+            List<SignalEvent> events = SignalParser.parse(input);
+            System.out.println("\n✓ Parsed sequence: " + SignalParser.formatSequence(events));
+
+            EvaluationResult result = evaluator.evaluate(events, currentMode);
+            System.out.println(result.formatOutput(showExplanations));
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n❌ Parse error: " + e.getMessage());
+            System.out.println("Please check your input and try again.\n");
+        }
+    }
+
+    /**
+     * Load and evaluate sequence from a text file.
+     */
+    private void evaluateFromFile() {
+        System.out.println("\n┌───────────────────────────────────────────────────────┐");
+        System.out.println("│              LOAD SEQUENCE FROM FILE                  │");
+        System.out.println("└───────────────────────────────────────────────────────┘");
+        System.out.print("Enter file path (or 'cancel' to go back): ");
+
+        String filePath = scanner.nextLine().trim();
+        if (filePath.equalsIgnoreCase("cancel")) {
+            System.out.println("Cancelled.\n");
+            return;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line = reader.readLine();
+            if (line == null || line.trim().isEmpty()) {
+                System.out.println("\n❌ File is empty.\n");
+                return;
+            }
+
+            System.out.println("\n✓ Read from file: " + line);
+
+            List<SignalEvent> events = SignalParser.parse(line);
+            System.out.println("✓ Parsed sequence: " + SignalParser.formatSequence(events));
+
+            EvaluationResult result = evaluator.evaluate(events, currentMode);
+            System.out.println(result.formatOutput(showExplanations));
+
+        } catch (IOException e) {
+            System.out.println("\n❌ File error: " + e.getMessage());
+            System.out.println("Please check the file path and try again.\n");
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n❌ Parse error: " + e.getMessage());
+            System.out.println("Please check the file content and try again.\n");
+        }
+    }
+
+    /**
+     * Run all built-in sample scenarios.
+     */
+    private void runSampleScenarios() {
+        System.out.println("\n╔═══════════════════════════════════════════════════════╗");
+        System.out.println("║           RUNNING SAMPLE SCENARIOS                    ║");
+        System.out.println("╚═══════════════════════════════════════════════════════╝\n");
+
+        SampleScenario[] scenarios = {
+            new SampleScenario(
+                "Urgent Burst",
+                "TAP TAP TAP PAUSE:1 TAP TAP TAP",
+                "Expected: HELP_NOW, URGENT"
+            ),
+            new SampleScenario(
+                "Unsafe to Talk",
+                "TAP PAUSE:4 TAP PAUSE:4 TAP",
+                "Expected: UNSAFE_TO_TALK, URGENT or UNCERTAIN"
+            ),
+            new SampleScenario(
+                "Call Privately",
+                "TAP TAP PAUSE:3 TAP TAP",
+                "Expected: CALL_ME_PRIVATELY, NORMAL"
+            ),
+            new SampleScenario(
+                "All Clear",
+                "TAP PAUSE:6",
+                "Expected: ALL_CLEAR, NORMAL"
+            ),
+            new SampleScenario(
+                "Test Signal",
+                "TAP PAUSE:1 TAP",
+                "Expected: TEST_SIGNAL, NORMAL"
+            )
+        };
+
+        for (int i = 0; i < scenarios.length; i++) {
+            SampleScenario scenario = scenarios[i];
+            System.out.println("─────────────────────────────────────────────────────────");
+            System.out.println("Scenario " + (i + 1) + ": " + scenario.name);
+            System.out.println("Sequence: " + scenario.sequence);
+            System.out.println(scenario.expectedResult);
+            System.out.println("─────────────────────────────────────────────────────────");
+
+            try {
+                List<SignalEvent> events = SignalParser.parse(scenario.sequence);
+                EvaluationResult result = evaluator.evaluate(events, currentMode);
+                System.out.println(result.formatOutput(showExplanations));
+
+            } catch (Exception e) {
+                System.out.println("\n❌ Error: " + e.getMessage() + "\n");
+            }
+
+            if (i < scenarios.length - 1) {
+                System.out.print("Press Enter to continue to next scenario...");
+                scanner.nextLine();
+                System.out.println();
+            }
+        }
+
+        System.out.println("═══════════════════════════════════════════════════════════");
+        System.out.println("All sample scenarios completed!");
+        System.out.println("═══════════════════════════════════════════════════════════\n");
+    }
+
+    /**
+     * Toggle explanation details on/off.
+     */
+    private void toggleExplanations() {
+        showExplanations = !showExplanations;
+        System.out.println("\n✓ Explanation details: " + (showExplanations ? "ON" : "OFF") + "\n");
+    }
+
+    /**
+     * Display about information including theme alignment.
+     */
+    private void showAbout() {
+        System.out.println("\n╔═══════════════════════════════════════════════════════╗");
+        System.out.println("║                   ABOUT SWW                           ║");
+        System.out.println("╚═══════════════════════════════════════════════════════╝");
+        System.out.println("\nSWW (Speak Without Words)");
+        System.out.println("Version 1.0 - January 2026");
+        System.out.println("\nA rule-based engine that interprets non-verbal signal");
+        System.out.println("patterns (taps, pauses, holds) into predicted intents");
+        System.out.println("and urgency levels.");
+        System.out.println("\n───────────────────────────────────────────────────────────");
+        System.out.println("THEME ALIGNMENT");
+        System.out.println("───────────────────────────────────────────────────────────");
+        System.out.println("\nWonder 2 (Silence as Language):");
+        System.out.println("  Silence and patterns carry meaning without words.");
+        System.out.println("\nWonder 8 (New Language Between Signals):");
+        System.out.println("  We define a structured 'grammar' from taps, pauses,");
+        System.out.println("  and holds to create a communication system.");
+        System.out.println("\nWonder 9 (Secrets Traveling Unseen):");
+        System.out.println("  Messages can travel quietly without outsiders");
+        System.out.println("  understanding the intent.");
+        System.out.println("\n───────────────────────────────────────────────────────────");
+        System.out.println("REAL-WORLD APPLICATIONS");
+        System.out.println("───────────────────────────────────────────────────────────");
+        System.out.println("\n• Healthcare: Non-verbal patient communication");
+        System.out.println("• Industrial Safety: Silent signaling in noisy environments");
+        System.out.println("• Emergency Scenarios: Low-bandwidth communication");
+        System.out.println("• Accessibility: Assistive communication for speech-limited");
+        System.out.println("\n═══════════════════════════════════════════════════════════\n");
+    }
+
+    /**
+     * Helper class for sample scenarios.
+     */
+    private static class SampleScenario {
+        final String name;
+        final String sequence;
+        final String expectedResult;
+
+        SampleScenario(String name, String sequence, String expectedResult) {
+            this.name = name;
+            this.sequence = sequence;
+            this.expectedResult = expectedResult;
+        }
+    }
+}
+
