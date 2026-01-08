@@ -1,6 +1,7 @@
 package sdiss.ui;
 
 import sdiss.evaluator.Evaluator;
+import sdiss.input.ConsoleKeyboardInput;
 import sdiss.model.*;
 import sdiss.parser.SignalParser;
 
@@ -44,23 +45,26 @@ public class ConsoleUI {
                     selectMode();
                     break;
                 case "2":
-                    evaluateManualInput();
+                    evaluateKeyboardInput();
                     break;
                 case "3":
-                    evaluateFromFile();
+                    evaluateManualInput();
                     break;
                 case "4":
-                    runSampleScenarios();
+                    evaluateFromFile();
                     break;
                 case "5":
-                    toggleExplanations();
+                    runSampleScenarios();
                     break;
                 case "6":
+                    toggleExplanations();
+                    break;
+                case "7":
                     showAbout();
                     break;
                 case "0":
                     running = false;
-                    System.out.println("\n👋 Thank you for using SDISS. Stay safe!");
+                    System.out.println("\n👋 Thank you for using SWW. Stay safe!");
                     break;
                 default:
                     System.out.println("\n❌ Invalid choice. Please try again.\n");
@@ -92,11 +96,12 @@ public class ConsoleUI {
         System.out.println("│  Show Explanations: " + String.format("%-32s", (showExplanations ? "ON" : "OFF")) + " │");
         System.out.println("├───────────────────────────────────────────────────────┤");
         System.out.println("│  1. Select Mode                                       │");
-        System.out.println("│  2. Manual Sequence Entry                             │");
-        System.out.println("│  3. Load Sequence from File                           │");
-        System.out.println("│  4. Run Built-in Sample Scenarios                     │");
-        System.out.println("│  5. Toggle Explanation Details                        │");
-        System.out.println("│  6. About SWW                                         │");
+        System.out.println("│  2. Keyboard Input (Press Spacebar) - RECOMMENDED    │");
+        System.out.println("│  3. Manual Sequence Entry (Text)                     │");
+        System.out.println("│  4. Load Sequence from File                           │");
+        System.out.println("│  5. Run Built-in Sample Scenarios                     │");
+        System.out.println("│  6. Toggle Explanation Details                        │");
+        System.out.println("│  7. About SWW                                         │");
         System.out.println("│  0. Exit                                              │");
         System.out.println("└───────────────────────────────────────────────────────┘");
         System.out.print("\nEnter your choice: ");
@@ -130,6 +135,36 @@ public class ConsoleUI {
                 break;
             default:
                 System.out.println("❌ Invalid choice. Mode unchanged.\n");
+        }
+    }
+
+    /**
+     * Evaluate keyboard input by pressing spacebar.
+     */
+    private void evaluateKeyboardInput() {
+        System.out.println("\n┌───────────────────────────────────────────────────────┐");
+        System.out.println("│            KEYBOARD INPUT MODE                        │");
+        System.out.println("└───────────────────────────────────────────────────────┘");
+        System.out.println("Get ready to press SPACEBAR to create patterns...\n");
+
+        try {
+            ConsoleKeyboardInput keyboardInput = new ConsoleKeyboardInput();
+            List<SignalEvent> events = keyboardInput.captureInput();
+
+            if (events.isEmpty()) {
+                System.out.println("\n❌ No valid pattern captured. Returning to menu.\n");
+                return;
+            }
+
+            System.out.println("\n✓ Captured sequence: " + SignalParser.formatSequence(events));
+
+            EvaluationResult result = evaluator.evaluate(events, currentMode);
+            System.out.println(result.formatOutput(showExplanations));
+
+        } catch (Exception e) {
+            System.out.println("\n❌ Error with keyboard input: " + e.getMessage());
+            System.out.println("Falling back to manual text entry...\n");
+            evaluateManualInput();
         }
     }
 

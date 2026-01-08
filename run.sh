@@ -25,7 +25,8 @@ fi
 
 echo "✓ Compilation successful!"
 echo ""
-echo "Starting SDISS..."
+echo "Starting SWW..."
+echo "TIP: Select option 2 to use keyboard input (press spacebar!)"
 echo "───────────────────────────────────────────────────────────"
 echo ""
 

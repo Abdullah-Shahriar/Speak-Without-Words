@@ -90,8 +90,16 @@ java sdiss.Main
 
 ## 📋 How It Works
 
-### 1. Input Signal Syntax
-SDISS accepts sequences of signal tokens separated by spaces or commas:
+### Input Methods
+
+**1. Keyboard Input (RECOMMENDED - Option 2)**
+- Press SPACEBAR + ENTER for each TAP
+- Type 'hold' + ENTER for HOLD
+- System auto-detects PAUSE from timing gaps (≥ 1s)
+- Empty ENTER to finish and evaluate
+
+**2. Manual Text Entry (Option 3)**
+SWW accepts sequences of signal tokens separated by spaces or commas:
 
 **Token Types:**
 - `TAP` - A short tap/click
